@@ -215,8 +215,10 @@ icons/                     app icons
 js/                        first-party app code (see the table below)
 js/vendor/transformers/    transformers.js 4.3.1 and ONNX Runtime WebAssembly (self-hosted)
 js/vendor/kokoro/          kokoro-js 1.2.1 and phonemizer 1.2.1 (self-hosted, Apache-2.0)
+screenshot-*.png           screenshots used in this README
 docs/                      extra documentation (roadmap)
 CHANGELOG.md
+LICENSE                    MIT
 ```
 
 | File | What it does |
@@ -283,3 +285,7 @@ No automated tests yet. There is no test runner or test suite in the repository.
 - Chrome may pause the mic and camera when the screen turns off or the tab is in the background. Keep the app in front with the wake lock on.
 - The API key lives in the browser. Anyone with the device, or any script running on the same origin, could read it.
   Host it on its own origin and use a spend-limited key.
+
+## License
+
+MIT. See [LICENSE](LICENSE). The self-hosted libraries under `js/vendor/` keep their own licences (kokoro-js and phonemizer are Apache-2.0), which are included alongside them.
