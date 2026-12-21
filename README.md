@@ -4,9 +4,22 @@ A web version of the desk robot: a full-screen glowing sphere face that listens 
 Claude, reacts to what its camera sees, and keeps notes. It's a static app with no build step, no backend and no CDNs.
 It runs on an old Android phone in Chrome as an always-on companion, or in a laptop browser.
 
-## Run it
+## Why it exists
 
-The microphone and camera only work on **HTTPS** or **localhost**.
+The original desk robot is a physical companion. Desk Buddy brings the same idea into a browser tab so you can run it
+on a phone or laptop you already have: always-on listening, a face that reacts, a camera that can look, and spoken
+replies from Claude. Keeping it as plain static files means you can open it locally or host it on any static HTTPS
+host, with no build toolchain and no application backend.
+
+## Who it's for
+
+People who want an always-on desk companion in the browser — typically in Chrome on an old Android phone (installed to
+the home screen and left running), or on a laptop. You'll need a Claude API key. It's also useful if you want a
+self-contained, no-build starting point for a voice-and-camera assistant that talks to Anthropic's API from the page.
+
+## Setup
+
+The microphone and camera only work on **HTTPS** or **localhost**. There is no install, build, or package manager step.
 
 - On a laptop: `python3 -m http.server 8000` in this folder, then open <http://localhost:8000>.
 - On an Android phone, from the laptop over USB: run the server on the laptop, enable USB debugging on the phone, then
@@ -16,7 +29,7 @@ The microphone and camera only work on **HTTPS** or **localhost**.
 
 A plain `http://192.168.x.x:8000` address from another device is **not** secure, so Chrome blocks the mic and camera there.
 
-## Use it
+## Usage
 
 1. Tap **Start**. The first tap is needed so the browser allows speech, the mic, the camera and the screen wake lock.
 2. ⚙️ **Settings**: paste a Claude API key. Use a separate key with a low spend limit. It's saved only in this browser's
@@ -30,10 +43,9 @@ A plain `http://192.168.x.x:8000` address from another device is **not** secure,
 4. Tap the eye to poke it, stroke it to pet it, and tap it (or press Esc) while it's talking to stop it.
 
 Captions show **You:** (right, blue) for what it heard from you and the assistant's name (left) for its replies. The name is
-Settings → **Name**; left empty (the default) it's the first wake word, capitalised ("buddy" → **Buddy:**). Updating to v7 clears an
-old saved name that isn't one of your wake words, so the label matches what you call it.
+Settings → **Name**; left empty (the default) it's the first wake word, capitalised ("buddy" → **Buddy:**).
 
-## Faces
+### Faces
 
 Settings → Screen → **Face**: **Sphere** (default) or **Classic eye** (the RoundEye firmware look).
 Both share the same face interface (moods, gaze, blinks, yawns, sleep, petting, listening glow, thinking),
@@ -51,7 +63,7 @@ and it squishes when tapped. Canvas 2D with cached offscreen layers, 30 to 60 fp
 | --- | --- | --- |
 | ![Sphere face](screenshot-sphere.png) | ![Happy](screenshot-sphere-happy.png) | ![Sleepy](screenshot-sphere-sleepy.png) |
 
-## Camera (on by default)
+### Camera (on by default)
 
 Settings → Camera → **Camera on at start** (front camera by default; back, or off until you press 👁️).
 A small red **● cam** next to the status shows when it's on, and it pauses whenever the page is hidden.
@@ -78,7 +90,7 @@ goes to Claude with no conversation history, and Buddy shows or says a short rem
 picture (Anthropic's rule of thumb is width × height ÷ 750) plus the personality prompt and a reply capped at 300 output tokens (thinking included),
 so about the cost of one short question each time. These are estimates; check usage in the Claude Console.
 
-## Listening
+### Listening
 
 Settings → **Listening mode**:
 
@@ -93,9 +105,10 @@ Settings → Speech engines → **Speech to text**:
 - **Web Speech only**: Chrome's recogniser (Google's servers). On Android it beeps each time it starts (a page can't turn that off).
 - **On-device Whisper (no beeps, private)**: Whisper tiny.en (default, about 40 MB) or base.en (about 75 MB) running in
   the page with transformers.js (WebGPU if available, otherwise WebAssembly). The model downloads once from Hugging Face
-  with a progress display, then stays cached. The voice detector records each utterance (with 0.9 s of pre-roll, so the
-  start of "Jarvis" isn't lost) and a worker transcribes it. No SpeechRecognition, no beep, and audio never leaves the device.
-  On the test machine (WebAssembly, one thread) tiny.en took about 1.7 to 2.5 s for a 3 s utterance; a phone will be slower.
+  with a progress display, then stays cached. The voice detector records each utterance (with about 0.9 s of audio from
+  before speech starts, so the start of "Jarvis" isn't lost) and a worker transcribes it. No SpeechRecognition, no beep,
+  and audio never leaves the device. On a computer running WebAssembly on one thread, tiny.en typically takes about two
+  seconds for a short utterance; a phone will be slower.
 
 **Web Speech fallbacks.** Some Android phones won't let recognition hear the mic while the voice detector holds it.
 In Auto, Buddy notices (a mic error, no audio reaching recognition within 3.5 s twice, or nothing recognised while you
@@ -145,7 +158,7 @@ for the chime, then ask; or put it at the end; or turn it off. The diagnostics s
 matched last (`alone`, `start`, `after-greeting`, `start-fuzzy`, `near-start`, `split`, `middle`, `end`, `interim (…)`,
 `after the wake word alone`, `follow-up`, or `none`).
 
-## Voice
+### Voice
 
 Settings → Voice:
 
@@ -164,10 +177,8 @@ Settings → Voice:
   The mic stays muted while it plays, as with the system voice. If the first sentence takes more than 1.25× as long to generate
   as it lasts, Buddy switches to the system voice for that reply and the rest of the session, and the diagnostics strip says
   `natural voice … too slow here`. "Runs on: Graphics" uses WebGPU where available with the full 326 MB model (the
-  quantised model is reported to sound poor on WebGPU). Measured on the build box (8-core cloud VM, headless Chrome, one
-  thread, no WebGPU): model load 20 to 25 s including the download, then 1.9 to 2.4× real time, so too slow there and it fell
-  back as designed. Speed on a phone is untested; recent iPhones and Pixels have faster single cores, but expect it to be
-  borderline on one thread.
+  quantised model is reported to sound poor on WebGPU). The first use has to download and load the model, which can take a
+  while. On a phone, or when it is limited to one CPU thread, expect it to be borderline and to fall back if it can't keep up.
 
 ### If it listens but doesn't answer
 
@@ -193,7 +204,22 @@ Claude picks a mood by starting its reply with a `[mood]` tag.
 
 ![Diagnostics strip](screenshot-diagnostics.png)
 
-## Files
+## Project structure
+
+```
+index.html                 page, controls, settings and notes dialogs
+styles.css
+manifest.webmanifest       installable PWA
+sw.js                      service worker (caches the app's own files only, never API calls)
+icons/                     app icons
+js/                        first-party app code (see the table below)
+js/vendor/transformers/    transformers.js 4.3.1 and ONNX Runtime WebAssembly (self-hosted)
+js/vendor/kokoro/          kokoro-js 1.2.1 and phonemizer 1.2.1 (self-hosted, Apache-2.0)
+screenshot-*.png           screenshots used in this README
+docs/                      extra documentation (roadmap)
+CHANGELOG.md
+LICENSE                    MIT
+```
 
 | File | What it does |
 | --- | --- |
@@ -201,7 +227,7 @@ Claude picks a mood by starting its reply with a `[mood]` tag.
 | `js/store.js` | Settings, API key and notes in localStorage. Default personality |
 | `js/face-sphere.js` | **Sphere** face (default). Extends the eye's behaviour with springs and cached lighting layers; only redraws |
 | `js/eye.js` | Canvas eye: same colours and geometry as the RoundEye firmware. Moods, blink, wander, yawn, sleep, mouth |
-| `js/adapters.js` | **STT/TTS adapter interface**: Web Speech (one session per utterance, or continuous), `LocalServerSTT` / `LocalServerTTS` stubs |
+| `js/adapters.js` | **STT/TTS adapter interface**: Web Speech (one session per utterance, or continuous), `LocalServerSTT` / `LocalServerTTS` stubs (see [docs/roadmap.md](docs/roadmap.md)) |
 | `js/whisper.js`, `js/whisper-worker.js` | On-device Whisper engine (same interface) and its module worker |
 | `js/vendor/transformers/` | transformers.js 4.3.1 and its ONNX Runtime WebAssembly files, self-hosted (licences included) |
 | `js/kokoro.js`, `js/kokoro-worker.js` | Optional natural voice: Kokoro playback with Web Audio, speed check and fallback (`MultiTTS` wraps the system voice), and its module worker |
@@ -212,16 +238,27 @@ Claude picks a mood by starting its reply with a `[mood]` tag.
 | `js/app.js` | Listening modes, engine fallbacks, diagnostics strip, mute while speaking, echo filter, wake word, push-to-talk, intents, camera reactions, glances, idle behaviour |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Installable PWA. The service worker caches only the app's own files, never API calls |
 
-## Model
+## Configuration
 
-The default is `claude-sonnet-5-5` with `effort: "low"` for quick spoken replies. `claude-haiku-5-5` is faster and cheaper.
-Both IDs were checked against Anthropic's models overview on 25 Oct 2026. For older models that don't accept the
-effort parameter, pick "Don't send" under Effort.
+There is no server-side config and no `.env` file. Everything is set in the in-page **Settings** dialog and stored only
+in this browser's `localStorage` on this device.
 
-## Later: local speech server
+- **API key** is stored separately from the other settings and is sent only as the `x-api-key` header to
+  `https://api.anthropic.com/v1/messages`. **Clear key** removes it. Use a separate key with a low spend limit.
+- **Model** defaults to `claude-sonnet-5-5` with `effort: "low"` for quick spoken replies. Settings also lists
+  `claude-haiku-5-5` (faster and cheaper) and `claude-opus-5-5`. You can type another model id. These ids were checked
+  against Anthropic's models overview on 25 Oct 2026. For older models that don't accept the effort parameter, pick
+  "Don't send" under Effort.
+- **Personality** is the system prompt (editable; there is a reset button). **Conversation memory** keeps a rolling
+  window of exchanges (default 6).
+- Other defaults: wake word `Jarvis`; wake word required; listening mode Always; follow-up window 8 s; front camera on
+  at start, with a snapshot on each question; Sphere face; system voice (Automatic); speech-to-text Auto.
 
-`js/adapters.js` documents the planned protocol: `POST {url}/stt` with audio → `{text}` (faster-whisper),
-and `POST {url}/tts` with `{text, voice}` → `audio/wav` (Kokoro). On-device Whisper now covers speech-to-text without a server; the server would still help on slow phones and for better voices.
+A full list of settings is in `js/store.js` (`DEFAULTS`).
+
+## Tests
+
+No automated tests yet. There is no test runner or test suite in the repository.
 
 ## Known limitations
 
@@ -248,3 +285,7 @@ and `POST {url}/tts` with `{text, voice}` → `audio/wav` (Kokoro). On-device Wh
 - Chrome may pause the mic and camera when the screen turns off or the tab is in the background. Keep the app in front with the wake lock on.
 - The API key lives in the browser. Anyone with the device, or any script running on the same origin, could read it.
   Host it on its own origin and use a spend-limited key.
+
+## License
+
+MIT. See [LICENSE](LICENSE). The self-hosted libraries under `js/vendor/` keep their own licences (kokoro-js and phonemizer are Apache-2.0), which are included alongside them.
